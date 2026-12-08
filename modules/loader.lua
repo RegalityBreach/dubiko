@@ -10,22 +10,30 @@ local windowList = require("windows/list")
 
 local loader = {}
 
-function loader:loadSprites()
-    self.sprites = {
-        elements = {},
-        icons = {}
-    }
+local function loadSprites(path)
+    local sprites = {}
+    local files = love.filesystem.getDirectoryItems(path)
+    table.sort(files)
 
-    self.sprites.elements.pc = love.graphics.newImage("assets/sprites/elements/pc.png")
-    self.sprites.elements.router = love.graphics.newImage("assets/sprites/elements/router.png")
-    self.sprites.icons.sebastian_prompt = love.graphics.newImage("assets/sprites/icons/sebastian_prompt.png")
-    self.sprites.icons.close = love.graphics.newImage("assets/sprites/icons/close.png")
+    for _, file in ipairs(files) do
+        local filePath = path .. "/" .. file
+        local fileInfo = love.filesystem.getInfo(filePath)
 
-    for _, v in pairs(self.sprites) do
-        for _, vv in pairs(v) do
-            vv:setFilter("nearest")
+        if fileInfo.type == "directory" then
+            sprites[file] = loadSprites(filePath)
+        elseif file:match("%.png$") then
+            local name = file:match("^(.*)%.png$")
+            local image = love.graphics.newImage(filePath)
+            image:setFilter("nearest")
+            sprites[name] = image
         end
     end
+
+    return sprites
+end
+
+function loader:loadSprites()
+    self.sprites = loadSprites("assets/sprites")
 end
 
 function loader:loadFonts()
