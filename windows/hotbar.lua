@@ -1,5 +1,6 @@
 local window = require("windows/window")
 local loader = require("modules/loader")
+local assets = require("modules/assets")
 local themer = require("modules/themer")
 local button = require("windows/objects/button")
 local label = require("windows/objects/label")
@@ -30,7 +31,7 @@ function hotbar:addLabel(name, text, x, page, drawAlways)
 	local object = label.new({
 		position = { x = x, y = hotbar.settings.labelY },
 		text = text,
-		font = loader.fonts.mono_18,
+		font = assets:requestFont("mono", 18),
 		color = { 0, 0, 0, 1 },
 	})
 
@@ -61,7 +62,7 @@ function hotbar:addButtons(definitions, options)
 				y = settings.buttonY + row * (settings.buttonScale.y + settings.buttonGap.y),
 			},
 			label = {
-				font = loader.fonts.mono_12,
+				font = assets:requestFont("mono", 12),
 				text = definition.text,
 			},
 			icon = { icon = definition.icon },
@@ -97,22 +98,22 @@ function hotbar.new(properties)
 		categories = {
 			{
 				categoryName = "Devices",
-				categoryIcon = loader.sprites.elements.pc,
+				categoryIcon = assets.sprites.elements.pc,
 				devices = {
 					{
 						deviceName = "Dubiko PC",
-						deviceIcon = loader.sprites.elements.pc,
+						deviceIcon = assets.sprites.elements.pc,
 						device = "pc",
 					},
 				},
 			},
 			{
 				categoryName = "Routers",
-				categoryIcon = loader.sprites.elements.router,
+				categoryIcon = assets.sprites.elements.router,
 				devices = {
 					{
 						deviceName = "SINCO...v1",
-						deviceIcon = loader.sprites.elements.router,
+						deviceIcon = assets.sprites.elements.router,
 						device = "router_sincorp_1",
 					},
 				},

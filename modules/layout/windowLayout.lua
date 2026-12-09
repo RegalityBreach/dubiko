@@ -1,7 +1,7 @@
-local drawCache = require("modules/drawCache")
-local mouse = require("modules/mouse")
+local drawCache = require("modules/render/drawCache")
+local mouse = require("modules/input/mouse")
 local essentials = require("modules/essentials")
-local inputter = require("modules/inputter")
+local inputter = require("modules/input/inputter")
 
 local windowLayout = {}
 

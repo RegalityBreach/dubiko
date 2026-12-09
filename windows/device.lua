@@ -1,5 +1,5 @@
 local window = require("windows/window")
-local loader = require("modules/loader")
+local assets = require("modules/assets")
 local button = require("windows/objects/button")
 
 local device = {}
@@ -41,7 +41,7 @@ function device:addStartButtons(buttons)
 		local startButton = button.template("square", {
 			position = position,
 			label = {
-				font = loader.fonts.mono_22,
+				font = assets:requestFont("mono", 22),
 				text = definition.text,
 			},
 			icon = { icon = definition.icon },
@@ -62,7 +62,7 @@ function device:addBackButton()
 			},
 			scale = backButtonSize,
 			label = {
-				font = loader.fonts.mono_20,
+				font = assets:requestFont("mono", 20),
 				text = "Back",
 			},
 			click = function()

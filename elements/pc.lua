@@ -1,27 +1,27 @@
-local loader = require("modules/loader")
+local assets = require("modules/assets")
 local layout = require("modules/layout/layout")
 local element = require("elements/element")
 local wintoes = require("modules/os/wintoes")
 
 local pc = {}
 pc.model = {
-    name = "Dubiko PC"
+	name = "Dubiko PC",
 }
 pc.window = "pcDevice"
 pc.__index = pc
-setmetatable(pc, {__index = element})
+setmetatable(pc, { __index = element })
 
 function pc.new(data)
-    local self = element.new(pc, data, {
-        sprite = loader.sprites.elements.pc,
-        name = "PC"..layout:nOf(pc.model.name)
-    })
+	local self = element.new(pc, data, {
+		sprite = assets.sprites.elements.pc,
+		name = "PC" .. layout:nOf(pc.model.name),
+	})
 
-    self.os = wintoes.new()
-    self:label("model", self.model.name)
-    self:label("name", self.name)
+	self.os = wintoes.new()
+	self:label("model", self.model.name)
+	self:label("name", self.name)
 
-    return self
+	return self
 end
 
 return pc

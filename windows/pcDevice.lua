@@ -1,5 +1,5 @@
 local device = require("windows/device")
-local loader = require("modules/loader")
+local assets = require("modules/assets")
 local terminal = require("windows/objects/terminal")
 
 local pcDevice = {}
@@ -8,7 +8,7 @@ setmetatable(pcDevice, { __index = device })
 
 function pcDevice.new(properties)
 	properties = properties or {}
-	properties.icon = loader.sprites.icons.sebastian_prompt
+	properties.icon = assets.sprites.icons.sebastian_prompt
 	local self = device.new(properties, pcDevice)
 	local contentScale = self.contentScale
 
@@ -28,7 +28,7 @@ function pcDevice.new(properties)
 		{
 			name = "pageTerminal",
 			text = "Prompt",
-			icon = loader.sprites.icons.sebastian_prompt,
+			icon = assets.sprites.icons.sebastian_prompt,
 			click = function()
 				self:setPage("terminal")
 			end,

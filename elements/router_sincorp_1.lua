@@ -1,24 +1,24 @@
-local loader = require("modules/loader")
+local assets = require("modules/assets")
 local layout = require("modules/layout/layout")
 local element = require("elements/element")
 
 local router = {}
 router.model = {
-    name = "SINCORP Router v1"
+	name = "SINCORP Router v1",
 }
 router.__index = router
-setmetatable(router, {__index = element})
+setmetatable(router, { __index = element })
 
 function router.new(data)
-    local self = element.new(router, data, {
-        sprite = loader.sprites.elements.router,
-        name = "Router"..layout:nOf(router.model.name)
-    })
+	local self = element.new(router, data, {
+		sprite = assets.sprites.elements.router,
+		name = "Router" .. layout:nOf(router.model.name),
+	})
 
-    self:label("model", self.model.name)
-    self:label("name", self.name)
+	self:label("model", self.model.name)
+	self:label("name", self.name)
 
-    return self
+	return self
 end
 
 return router

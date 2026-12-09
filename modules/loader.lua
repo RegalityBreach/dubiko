@@ -1,51 +1,18 @@
-local screen = require("modules/screen")
+local screen = require("modules/render/screen")
 local themer = require("modules/themer")
 local layout = require("modules/layout/layout")
 local windowLayout = require("modules/layout/windowLayout")
 local timer = require("modules/timer")
-local mouse = require("modules/mouse")
-local drawCache = require("modules/drawCache")
-local inputter = require("modules/inputter")
+local mouse = require("modules/input/mouse")
+local drawCache = require("modules/render/drawCache")
+local inputter = require("modules/input/inputter")
+local assets = require("modules/assets")
+local menu = require("modules/menu")
 local windowList = require("windows/list")
 
 local loader = {}
 loader.loaded = false
-
-local function loadSprites(path)
-	local sprites = {}
-	local files = love.filesystem.getDirectoryItems(path)
-	table.sort(files)
-
-	for _, file in ipairs(files) do
-		local filePath = path .. "/" .. file
-		local fileInfo = love.filesystem.getInfo(filePath)
-
-		if fileInfo.type == "directory" then
-			sprites[file] = loadSprites(filePath)
-		elseif file:match("%.png$") then
-			local name = file:match("^(.*)%.png$")
-			local image = love.graphics.newImage(filePath)
-			image:setFilter("nearest")
-			sprites[name] = image
-		end
-	end
-
-	return sprites
-end
-
-function loader:loadSprites()
-	self.sprites = loadSprites("assets/sprites")
-end
-
-function loader:loadFonts()
-	self.fonts = {
-		mono_12 = love.graphics.newFont("assets/fonts/NotoSansMono-Regular.ttf", 12),
-		mono_16 = love.graphics.newFont("assets/fonts/NotoSansMono-Regular.ttf", 16),
-		mono_18 = love.graphics.newFont("assets/fonts/NotoSansMono-Regular.ttf", 18),
-		mono_20 = love.graphics.newFont("assets/fonts/NotoSansMono-Regular.ttf", 20),
-		mono_22 = love.graphics.newFont("assets/fonts/NotoSansMono-Regular.ttf", 22),
-	}
-end
+loader.gameResolution = { x = 1920, y = 1080 }
 
 function loader:startPlace(element, icon)
 	mouse.status = "placing"
@@ -72,26 +39,36 @@ end
 
 function loader:switchTo(state)
 	if state == "game" then
+		self.screen:setResolution(self.gameResolution.x, self.gameResolution.y)
 		layout.enabled = true
+		self.draw = nil
 		love.window.setFullscreen(true)
 	elseif state == "menu" then
-		if not self.loader then
-			loader:load()
-			themer:apply("default")
+		self.screen:setResolution(menu.resolution.x, menu.resolution.y)
+		if not menu.loaded then
+			menu:load()
 		end
+		self.draw = function()
+			menu:draw()
+		end
+
 		love.window.setFullscreen(false)
-		love.window.setMode(800, 600)
+		love.window.setMode(menu.resolution.x, menu.resolution.y)
 	end
 end
 
 function loader:load()
+	if self.loaded then
+		warn("Already loaded!")
+		return
+	end
+
 	-- Create the shared 1920x1080 drawing surface used by the UI modules.
-	local currentScreen = screen.new(1920, 1080)
+	local currentScreen = screen.new(self.gameResolution.x, self.gameResolution.y)
 	self.screen = currentScreen
 
-	-- Load image and font assets before registering the runtime callbacks.
-	self:loadSprites()
-	self:loadFonts()
+	-- Load shared fonts and sprites before modules construct UI objects.
+	assets:load()
 
 	-- Route LOVE's draw callback through the screen and cached renderer.
 	function love.draw()

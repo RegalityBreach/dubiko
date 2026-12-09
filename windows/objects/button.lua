@@ -1,6 +1,6 @@
 local object = require("windows/objects/object")
-local mouse = require("modules/mouse")
-local loader = require("modules/loader")
+local mouse = require("modules/input/mouse")
+local assets = require("modules/assets")
 local essentials = require("modules/essentials")
 local themer = require("modules/themer")
 
@@ -87,7 +87,7 @@ function button.new(properties)
 	self.label = properties.label
 	self.labelInstance = self.label
 		and self.label.text
-		and love.graphics.newText(self.label.font or loader.fonts.mono_16, self.label.text)
+		and love.graphics.newText(self.label.font or assets:requestFont("mono", 16), self.label.text)
 	self.labelOffset = self.label and self.label.offset or { x = 0, y = 0 }
 
 	-- color

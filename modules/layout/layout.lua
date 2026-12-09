@@ -1,6 +1,6 @@
-local mouse = require("modules/mouse")
+local mouse = require("modules/input/mouse")
 local essentials = require("modules/essentials")
-local inputter = require("modules/inputter")
+local inputter = require("modules/input/inputter")
 local windowLayout = require("modules/layout/windowLayout")
 local windowList = require("windows/list")
 

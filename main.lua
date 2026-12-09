@@ -3,5 +3,7 @@ local themer = require("modules/themer")
 local windowLayout = require("modules/layout/windowLayout")
 local windowList = require("windows/list")
 
-loader:switchTo("menu")
+loader:load()
+themer:apply("default")
 windowLayout:add(windowList:get("hotbar").new({}))
+loader:switchTo("menu")

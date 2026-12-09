@@ -1,5 +1,6 @@
 local window = require("windows/window")
 local loader = require("modules/loader")
+local assets = require("modules/assets")
 
 local button = require("windows/objects/button")
 local label = require("windows/objects/label")
@@ -32,7 +33,7 @@ function elements.new(data)
 		label.new({
 			position = { x = 58, y = 20 },
 			text = "Elements",
-			font = loader.fonts.mono_18,
+			font = assets:requestFont("mono", 18),
 			parent = self,
 			anchor = "topleft",
 			color = { 0, 0, 0, 1 },
@@ -44,10 +45,10 @@ function elements.new(data)
 		button.template("square_small", {
 			position = { x = 50, y = 75 },
 			label = {
-				font = loader.fonts.mono_12,
+				font = assets:requestFont("mono", 12),
 				text = "Devices",
 			},
-			icon = { icon = loader.sprites.elements.pc },
+			icon = { icon = assets.sprites.elements.pc },
 			parent = self,
 			anchor = "topleft",
 			click = function()
@@ -64,7 +65,7 @@ function elements.new(data)
 		label.new({
 			position = { x = 458, y = 20 },
 			text = "PCs",
-			font = loader.fonts.mono_18,
+			font = assets:requestFont("mono", 18),
 			parent = self,
 			anchor = "topleft",
 			color = { 0, 0, 0, 1 },
@@ -75,14 +76,14 @@ function elements.new(data)
 		button.template("square_small", {
 			position = { x = 470, y = 75 },
 			label = {
-				font = loader.fonts.mono_12,
+				font = assets:requestFont("mono", 12),
 				text = "Dubiko PC",
 			},
-			icon = { icon = loader.sprites.elements.pc },
+			icon = { icon = assets.sprites.elements.pc },
 			parent = self,
 			anchor = "topleft",
 			click = function()
-				loader:startPlace("pc", loader.sprites.elements.pc)
+				loader:startPlace("pc", assets.sprites.elements.pc)
 			end,
 		}),
 		"pcs_1"

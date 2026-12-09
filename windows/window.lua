@@ -1,6 +1,7 @@
 local themer = require("modules/themer")
 local loader = require("modules/loader")
-local mouse = require("modules/mouse")
+local assets = require("modules/assets")
+local mouse = require("modules/input/mouse")
 local timer = require("modules/timer")
 local button = require("windows/objects/button")
 local object = require("windows/objects/object")
@@ -42,7 +43,7 @@ function window.new(properties, class)
 	self:applyStyle(properties.style or "regular")
 
 	-- title
-	self.titleLabel = love.graphics.newText(loader.fonts.mono_22, "")
+	self.titleLabel = love.graphics.newText(assets:requestFont("mono", 22), "")
 	self:setTitle(properties.icon, properties.title or "")
 
 	-- the canvases
@@ -53,7 +54,7 @@ function window.new(properties, class)
 		self:addObject(
 			button.new({
 				icon = {
-					icon = loader.sprites.icons.close,
+					icon = assets.sprites.icons.close,
 					iconPixelScale = { x = 30, y = 30 },
 					center = true,
 				},
