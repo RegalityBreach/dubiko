@@ -42,19 +42,19 @@ function loader:switchTo(state)
 		self.screen:setResolution(self.gameResolution.x, self.gameResolution.y)
 		layout.enabled = true
 		self.draw = nil
+		love.window.setMode(1920 / 2, 1080 / 2)
 		love.window.setFullscreen(true)
 	elseif state == "menu" then
 		self.screen:setResolution(menu.resolution.x, menu.resolution.y)
 		if not menu.loaded then
 			menu:load()
 		end
-		self.draw = function()
-			menu:draw()
-		end
 
 		love.window.setFullscreen(false)
 		love.window.setMode(menu.resolution.x, menu.resolution.y)
 	end
+
+	self.state = state
 end
 
 function loader:load()
@@ -80,6 +80,10 @@ function loader:load()
 			self.draw()
 		end
 
+		if self.state == "menu" then
+			menu:draw()
+		end
+
 		mouse:draw()
 		if layout.enabled then
 			layout:draw()
@@ -101,9 +105,16 @@ function loader:load()
 			return
 		end
 
+		if self.state == "menu" then
+			menu:update(dt, currentScreen, function()
+				self:switchTo("game")
+			end)
+		end
+
 		if layout.enabled then
 			layout:update(dt, currentScreen)
 		end
+
 		timer.update(dt)
 		mouse:update(dt, loader.screen)
 	end
@@ -118,6 +129,13 @@ function loader:load()
 	-- Register focused-window text/key input and mouse click tracking.
 	windowLayout:inputs()
 	layout:inputs()
+	inputter:keyPressed("f", function(_, isrepeat)
+		if self.state ~= "game" or isrepeat then
+			return
+		end
+
+		love.window.setFullscreen(not love.window.getFullscreen())
+	end, "loader")
 	mouse:init()
 	-- Discover the window classes available to the application.
 	windowList:loadWindows()
