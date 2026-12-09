@@ -1,27 +1,20 @@
-local window = require("windows/window")
+local device = require("windows/device")
 local loader = require("modules/loader")
-local button = require("windows/objects/button")
 local terminal = require("windows/objects/terminal")
 
 local pcDevice = {}
 pcDevice.__index = pcDevice
-setmetatable(pcDevice, { __index = window })
+setmetatable(pcDevice, { __index = device })
 
 function pcDevice.new(properties)
 	properties = properties or {}
 	properties.icon = loader.sprites.icons.sebastian_prompt
-	local self = window.new(properties, pcDevice)
+	local self = device.new(properties, pcDevice)
 	local contentScale = self.contentScale
-	local buttonColors = {
-		default = { 0.95, 0.95, 0.95, 1 },
-		hover = { 0.8, 0.8, 0.8, 1 },
-	}
-	local edgePadding = 10
-	local startButtonScale = { x = 150, y = 150 }
-	local backButtonScale = { x = 100, y = 40 }
 
 	self.deviceTitle = properties.title or "Device"
 
+	-- create the main terminal
 	self:addObject(
 		terminal.new({
 			position = { x = contentScale.x / 2, y = contentScale.y / 2 },
@@ -30,52 +23,17 @@ function pcDevice.new(properties)
 		"terminal"
 	)
 
-	self:addObject(
-		button.new({
-			position = {
-				x = edgePadding + startButtonScale.x / 2,
-				y = edgePadding + startButtonScale.y / 2,
-			},
-			scale = startButtonScale,
-			label = {
-				font = loader.fonts.mono_22,
-				text = "Prompt",
-				offset = { x = 0, y = 60 },
-				color = { 0, 0, 0, 1 },
-			},
-			icon = {
-				icon = loader.sprites.icons.sebastian_prompt,
-				center = true,
-				offset = { x = 0, y = -10 },
-				iconPixelScale = { x = 120, y = 120 },
-			},
-			color = buttonColors,
+	-- add the tab buttons
+	self:addStartButtons({
+		{
+			name = "pageTerminal",
+			text = "Prompt",
+			icon = loader.sprites.icons.sebastian_prompt,
 			click = function()
 				self:setPage("terminal")
 			end,
-		}),
-		"start_pageTerminal"
-	)
-
-	self:addObject(
-		button.new({
-			position = {
-				x = contentScale.x - edgePadding - backButtonScale.x / 2,
-				y = contentScale.y - edgePadding - backButtonScale.y / 2,
-			},
-			scale = backButtonScale,
-			label = {
-				font = loader.fonts.mono_20,
-				text = "Back",
-				color = { 0, 0, 0, 1 },
-			},
-			color = buttonColors,
-			click = function()
-				self:setPage("start")
-			end,
-		}),
-		"back"
-	)
+		},
+	})
 
 	self:setPage("start")
 
@@ -89,12 +47,11 @@ function pcDevice:connectElement(element)
 end
 
 function pcDevice:setPage(page)
-	self.page = page == "terminal" and "terminal" or "start"
+	-- Let the device base toggle start/Back controls before switching terminal content.
+	device.setPage(self, page == "terminal" and "terminal" or "start")
 	local onTerminal = self.page == "terminal"
 
 	self.objects.terminal.visible = onTerminal
-	self.objects.start_pageTerminal.visible = not onTerminal
-	self.objects.back.visible = onTerminal
 	self.contentColor = onTerminal and { 0, 0, 0, 1 } or nil
 
 	local title = self.deviceTitle

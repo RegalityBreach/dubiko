@@ -1,10 +1,72 @@
 local object = require("windows/objects/object")
 local mouse = require("modules/mouse")
 local loader = require("modules/loader")
+local essentials = require("modules/essentials")
+local themer = require("modules/themer")
 
 local button = {}
 button.__index = button
 setmetatable(button, { __index = object })
+
+local templates = {
+	square = {
+		scale = { x = 150, y = 150 },
+		label = {
+			offset = { x = 0, y = 60 },
+			color = { 0, 0, 0, 1 },
+		},
+		icon = {
+			center = true,
+			offset = { x = 0, y = -10 },
+			iconPixelScale = { x = 120, y = 120 },
+		},
+	},
+	square_small = {
+		scale = { x = 75, y = 75 },
+		label = {
+			offset = { x = 0, y = 27 },
+			color = { 0, 0, 0, 1 },
+		},
+		icon = {
+			center = true,
+			offset = { x = 0, y = -5 },
+			iconPixelScale = { x = 60, y = 60 },
+		},
+	},
+	regular = {
+		scale = { x = 150, y = 50 },
+		label = {
+			offset = { x = 0, y = 0 },
+			color = { 0, 0, 0, 1 },
+		},
+	},
+}
+
+function button.template(name, values)
+	local template = templates[name]
+	if not template then
+		return nil
+	end
+
+	template = essentials:deepclone(template)
+	template.color = essentials:deepclone(themer.current.buttons)
+
+	local function applyOverrides(target, overrides)
+		for key, value in pairs(overrides) do
+			if type(value) == "table" and type(target[key]) == "table" then
+				applyOverrides(target[key], value)
+			else
+				target[key] = value
+			end
+		end
+	end
+
+	if values then
+		applyOverrides(template, values)
+	end
+
+	return button.new(template)
+end
 
 function button.new(properties)
 	properties = properties or {}

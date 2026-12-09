@@ -4,6 +4,27 @@ local essentials = require("modules/essentials")
 local inputter = require("modules/inputter")
 
 local windowLayout = {}
+
+local function countElementPointsWithinWindow(window, position, halfWidth, halfHeight)
+	-- Sample the center and corners because window:within checks one point at a time.
+	local points = {
+		position,
+		{ x = position.x - halfWidth, y = position.y - halfHeight },
+		{ x = position.x + halfWidth, y = position.y - halfHeight },
+		{ x = position.x - halfWidth, y = position.y + halfHeight },
+		{ x = position.x + halfWidth, y = position.y + halfHeight },
+	}
+	local score = 0
+
+	for _, point in ipairs(points) do
+		if window:within(point) then
+			score = score + 1
+		end
+	end
+
+	return score
+end
+
 windowLayout.scope = {
 	selected = 0,
 	hover = 0,
@@ -15,6 +36,26 @@ windowLayout.scope = {
 
 function windowLayout:add(window)
 	table.insert(self.scope.objects, window)
+end
+
+function windowLayout:blocksElement(element, position)
+	local halfWidth = element.pixelScale.x / 2
+	local halfHeight = element.pixelScale.y / 2
+
+	for _, window in ipairs(self.scope.objects) do
+		if not window.enabled or not window.within then
+			continue
+		end
+
+		local currentScore = countElementPointsWithinWindow(window, element.position, halfWidth, halfHeight)
+		local nextScore = countElementPointsWithinWindow(window, position, halfWidth, halfHeight)
+		-- Block movement when more of the element enters the window.
+		if nextScore > currentScore then
+			return true
+		end
+	end
+
+	return false
 end
 
 function windowLayout:textinput(text)
@@ -60,9 +101,8 @@ function windowLayout:update(dt, mousePosition, mouseDown, elementScope)
 			local isHovered = window:withinTitle(mousePosition)
 			local isFullyHovered = window:within(mousePosition)
 
-			-- block elements from moving if colliding with the window
-			if elementScope.drag and isFullyHovered then
-				elementScope.blocked = true
+			if isHovered and elementScope.drag then
+				continue
 			end
 
 			-- if placing elements and colliding with the window, restrict the mouse

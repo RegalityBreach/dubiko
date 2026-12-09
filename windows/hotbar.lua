@@ -8,9 +8,27 @@ local hotbar = {}
 hotbar.__index = hotbar
 setmetatable(hotbar, { __index = window })
 
-local function addLabel(self, name, text, x, page, drawAlways)
+hotbar.settings = {
+	mainPage = "main",
+	windowScale = { x = 1920, y = 300 },
+	windowPadding = 10,
+	buttonScale = { x = 75, y = 75 },
+	buttonGap = { x = 15, y = 15 },
+	buttonPadding = 10,
+	labelY = 15,
+	buttonY = 70,
+	titleX = 53,
+	contentStartX = 465,
+	categoryButtonStartX = 45,
+	contentPanels = {
+		{ x = 5, y = 5, width = 400, height = 280 },
+		{ x = 420, y = 5, width = 500, height = 280 },
+	},
+}
+
+function hotbar:addLabel(name, text, x, page, drawAlways)
 	local object = label.new({
-		position = { x = x, y = 15 },
+		position = { x = x, y = hotbar.settings.labelY },
 		text = text,
 		font = loader.fonts.mono_18,
 		color = { 0, 0, 0, 1 },
@@ -22,38 +40,49 @@ local function addLabel(self, name, text, x, page, drawAlways)
 	self:addObject(object, name)
 end
 
-local function addButton(self, name, text, icon, x, page, click, drawAlways)
-	local object = button.new({
-		position = { x = x, y = 70 },
-		scale = { x = 75, y = 75 },
-		label = {
-			font = loader.fonts.mono_12,
-			text = text,
-			offset = { x = 0, y = 27 },
-			color = { 0, 0, 0, 1 },
-		},
-		icon = {
-			icon = icon,
-			center = true,
-			offset = { x = 0, y = -5 },
-			iconPixelScale = { x = 60, y = 60 },
-		},
-		color = themer.current.buttons,
-		click = click,
-	})
+function hotbar:addButtons(definitions, options)
+	local settings = hotbar.settings
+	options = options or {}
+	local startX = options.startX or settings.categoryButtonStartX
+	local availableWidth = self.contentScale.x - (startX - settings.buttonScale.x / 2) - settings.buttonPadding
+	local columns = math.max(
+		1,
+		math.floor((availableWidth + settings.buttonGap.x) / (settings.buttonScale.x + settings.buttonGap.x))
+	)
 
-	object.page = page
-	object.drawAlways = drawAlways
-	object.visible = drawAlways or page == self.page
-	self:addObject(object, name)
+	-- Place buttons left-to-right, wrapping to a new row when the available width is filled.
+	for index, definition in ipairs(definitions) do
+		local itemIndex = index - 1
+		local column = itemIndex % columns
+		local row = math.floor(itemIndex / columns)
+		local object = button.template("square_small", {
+			position = {
+				x = startX + column * (settings.buttonScale.x + settings.buttonGap.x),
+				y = settings.buttonY + row * (settings.buttonScale.y + settings.buttonGap.y),
+			},
+			label = {
+				font = loader.fonts.mono_12,
+				text = definition.text,
+			},
+			icon = { icon = definition.icon },
+			click = definition.click,
+		})
+
+		object.page = options.page
+		object.drawAlways = options.drawAlways
+		object.visible = object.drawAlways or object.page == self.page
+		self:addObject(object, definition.name)
+	end
 end
 
 function hotbar.new(properties)
 	properties = properties or {}
 	properties.noTitle = true
 	properties.movable = false
-	properties.scale = properties.scale or { x = 1920, y = 300 }
-	properties.padding = properties.padding or 10
+	properties.style = properties.style or "embedded"
+
+	properties.scale = properties.scale or hotbar.settings.windowScale
+	properties.padding = properties.padding or hotbar.settings.windowPadding
 	properties.position = properties.position
 		or {
 			x = loader.screen:sizex() / 2,
@@ -61,16 +90,7 @@ function hotbar.new(properties)
 		}
 
 	local self = window.new(properties, hotbar)
-	local regularStyle = themer.current.windows.regular
-	self.style = {
-		body = {
-			selected = regularStyle.body.selected,
-			unselected = regularStyle.body.unselected,
-		},
-		content = regularStyle.content,
-		border = { 0.5, 0.5, 0.5, 1 },
-	}
-	self.page = "main"
+	self.page = hotbar.settings.mainPage
 
 	local catalog = {
 		name = "Elements",
@@ -100,49 +120,54 @@ function hotbar.new(properties)
 		},
 	}
 
-	addLabel(self, "main_title", catalog.name, 53, "main", true)
+	self:addLabel("main_title", catalog.name, hotbar.settings.titleX, self.page, true)
+	local categoryButtons = {}
 
 	for categoryIndex, category in ipairs(catalog.categories) do
 		local categoryPage = "category_" .. categoryIndex
 		local selectedCategoryPage = categoryPage
-
-		-- Positions follow each item's order in the catalog.
-		addButton(
-			self,
-			"category_button_" .. categoryIndex,
-			category.categoryName,
-			category.categoryIcon,
-			45 + (categoryIndex - 1) * 90,
-			"main",
-			function()
+		table.insert(categoryButtons, {
+			name = "category_button_" .. categoryIndex,
+			text = category.categoryName,
+			icon = category.categoryIcon,
+			click = function()
 				self:setPage(selectedCategoryPage)
 			end,
-			true
+		})
+		self:addLabel(
+			"category_title_" .. categoryIndex,
+			category.categoryName,
+			hotbar.settings.contentStartX,
+			categoryPage
 		)
-		addLabel(self, "category_title_" .. categoryIndex, category.categoryName, 453, categoryPage)
 
+		local deviceButtons = {}
 		for deviceIndex, device in ipairs(category.devices) do
-			-- Capture each device for its placement callback.
 			local selectedDevice = device
-			addButton(
-				self,
-				"device_button_" .. categoryIndex .. "_" .. deviceIndex,
-				selectedDevice.deviceName,
-				selectedDevice.deviceIcon,
-				465 + (deviceIndex - 1) * 90,
-				categoryPage,
-				function()
+			table.insert(deviceButtons, {
+				name = "device_button_" .. categoryIndex .. "_" .. deviceIndex,
+				text = selectedDevice.deviceName,
+				icon = selectedDevice.deviceIcon,
+				click = function()
 					loader:startPlace(selectedDevice.device, selectedDevice.deviceIcon)
-				end
-			)
+				end,
+			})
 		end
+
+		self:addButtons(deviceButtons, { page = categoryPage, startX = hotbar.settings.contentStartX })
 	end
+
+	self:addButtons(categoryButtons, {
+		page = self.page,
+		drawAlways = true,
+		startX = hotbar.settings.categoryButtonStartX,
+	})
 
 	return self
 end
 
 function hotbar:setPage(page)
-	self.page = page or "main"
+	self.page = page or hotbar.settings.mainPage
 
 	for _, object in pairs(self.objects) do
 		if object.page then
@@ -152,9 +177,10 @@ function hotbar:setPage(page)
 end
 
 function hotbar:drawContent()
-	love.graphics.setColor(0.95, 0.95, 0.95, 1)
-	love.graphics.rectangle("fill", 5, 5, 400, 280)
-	love.graphics.rectangle("fill", 420, 5, 500, 280)
+	love.graphics.setColor(themer.current.buttons.default)
+	for _, panel in ipairs(hotbar.settings.contentPanels) do
+		love.graphics.rectangle("fill", panel.x, panel.y, panel.width, panel.height)
+	end
 	love.graphics.setColor(1, 1, 1, 1)
 end
 

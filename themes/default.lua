@@ -8,6 +8,14 @@ return {
 			},
 			content = { 1, 1, 1, 1 },
 		},
+		embedded = {
+			body = {
+				selected = { 0.95, 0.95, 0.95, 1 },
+				unselected = { 0.95, 0.95, 0.95, 1 },
+			},
+			content = { 1, 1, 1, 1 },
+			border = { 0.5, 0.5, 0.5, 1 },
+		},
 	},
 	buttons = {
 		default = { 0.95, 0.95, 0.95, 1 },
